@@ -126,7 +126,12 @@
         remember(code);
         // The preview has moved: the same page with the same code at its new address
         if (parts.to) return location.replace(parts.to + "index.html" + (asked ? "?p=" + asked : "") + "#k=" + code);
-        return page.then(function (html) { return show(code, html, parts); });
+        return page.then(function (html) {
+          if (new Uint8Array(html, 0, 1)[0] !== 123) return show(code, html, parts);
+          // This page has moved inside the preview: old links lead to where its content stands now
+          var now = JSON.parse(new TextDecoder().decode(html));
+          location.replace(root + "index.html?p=" + now.p + (recall() === code ? "#" + now.at : "#k=" + code));
+        });
       });
     }).catch(function (e) {
       if (e && e.message === "load") { ask("The page did not load. Check your connection and press Open again."); field.value = code; return; }
