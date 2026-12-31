@@ -90,6 +90,13 @@
 
   function show(code, page, parts) {
     var doc = new DOMParser().parseFromString(new TextDecoder().decode(page), "text/html");
+    // A link to one video (#v-...): the page's script puts its picture into the big player at once, so these two can't wait
+    var part = at || (/^#k=/.test(location.hash) ? "" : location.hash.slice(1));
+    var player = /^v-[\w-]+$/.test(part) && doc.querySelector(".video-embed__play img");
+    if (player) Array.prototype.forEach.call(doc.querySelectorAll(".video-embed__play img, #" + part + " img"), function (img) {
+      img.removeAttribute("data-wait");
+      img.setAttribute("sizes", player.getAttribute("sizes"));
+    });
     return pictures(doc).then(function () {
       doc.querySelector("style[data-css]").textContent = parts.css;
       var script = doc.createElement("script");
